@@ -13,7 +13,8 @@ jobs:
     steps:
       - name: Скачивание архива с Яндекс Диска
         run: |
-          apt-get update && apt-get install -y curl python3 unzip
+          apt-get update && apt-get install -y ca-certificates curl python3 unzip
+          update-ca-certificates
           PUBLIC_KEY="https://yandex.ru"
           DOWNLOAD_URL=$(curl -s "https://yandex.net" | python3 -c "import sys, json; print(json.load(sys.stdin)['href'])")
           curl -L "$DOWNLOAD_URL" -o project.zip
