@@ -1,0 +1,37 @@
+name: Build Godot APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:3.6
+    steps:
+      - name: Скачивание архива с Яндекс Диска
+        run: |
+          PUBLIC_KEY="https://disk.yandex.ru/d/6ZF8TQzCJMXc9A"
+          DOWNLOAD_URL=$(curl -s "https://yandex.net" | python3 -c "import sys, json; print(json.load(sys.stdin)['href'])")
+          curl -L "$DOWNLOAD_URL" -o project.zip
+
+      - name: Распаковка проекта
+        run: |
+          unzip -q project.zip -d extracted
+          PROJECT_DIR=$(dirname $(find extracted -name "project.godot" | head -n 1))
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+
+      - name: Сборка Debug APK
+        run: |
+          cd "$PROJECT_DIR"
+          mkdir -p ~/.local/share/godot/templates
+          mv /root/.local/share/godot/templates/* ~/.local/share/godot/templates/ 2>/dev/null || true
+          godot -v --no-window --export-debug "Android" "$GITHUB_WORKSPACE/METRO-DISP.apk"
+
+      - name: Загрузка готового APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: METRO-DISP-APK
+          path: METRO-DISP.apk
