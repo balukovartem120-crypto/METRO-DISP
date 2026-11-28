@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Download ZIP
         run: |
-          apt-get update && apt-get install -y curl unzip
+          apt-get update && apt-get install -y curl p7zip-full
           PROTO="https"
           HOST="github.com"
           USER="balukovartem120-crypto"
@@ -22,7 +22,7 @@ jobs:
 
       - name: Unzip
         run: |
-          unzip -q project.zip -d extracted
+          7z x project.zip -oextracted -y > /dev/null
           DIR=$(dirname $(find extracted -name "project.godot" | head -n 1))
           echo "DIR=$DIR" >> $GITHUB_ENV
 
