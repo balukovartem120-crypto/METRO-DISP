@@ -11,28 +11,29 @@ jobs:
     container:
       image: barichello/godot-ci:3.6
     steps:
-      - name: Скачивание архива с Яндекс Диска
+      - name: Download ZIP
         run: |
-          apt-get update && apt-get install -y ca-certificates curl python3 unzip
-          update-ca-certificates
-          PUBLIC_KEY="https://yandex.ru"
-          DOWNLOAD_URL=$(curl -s "https://yandex.net" | python3 -c "import sys, json; print(json.load(sys.stdin)['href'])")
-          curl -L "$DOWNLOAD_URL" -o project.zip
+          apt-get update && apt-get install -y curl unzip
+          PROTO="https"
+          HOST="github.com"
+          USER="balukovartem120-crypto"
+          REPO="METRO-DISP/releases/download/V1.0/METRO.DISP.zip"
+          curl -fL "$PROTO://$HOST/$USER/$REPO" -o project.zip
 
-      - name: Распаковка проекта
+      - name: Unzip
         run: |
           unzip -q project.zip -d extracted
-          PROJECT_DIR=$(dirname $(find extracted -name "project.godot" | head -n 1))
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          DIR=$(dirname $(find extracted -name "project.godot" | head -n 1))
+          echo "DIR=$DIR" >> $GITHUB_ENV
 
-      - name: Сборка Debug APK
+      - name: Build APK
         run: |
-          cd "$PROJECT_DIR"
-          mkdir -p ~/.local/share/godot/templates
-          mv /root/.local/share/godot/templates/* ~/.local/share/godot/templates/ 2>/dev/null || true
+          cd "$DIR"
+          T=~/.local/share/godot/templates
+          mkdir -p $T && mv /root/.local/share/godot/templates/* $T/ 2>/dev/null || true
           godot -v --no-window --export-debug "Android" "$GITHUB_WORKSPACE/METRO-DISP.apk"
 
-      - name: Загрузка готового APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: METRO-DISP-APK
