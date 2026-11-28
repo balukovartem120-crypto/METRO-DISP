@@ -23,12 +23,12 @@ jobs:
       - name: Unzip
         run: |
           unzip -o -q project.zip -d extracted || true
-          DIR=$(dirname $(find extracted -name "project.godot" | head -n 1))
-          echo "DIR=$DIR" >> $GITHUB_ENV
+          DIR=$(dirname "$(find extracted -name "project.godot" | head -n 1)")
+          mv "$DIR" project_dir
 
       - name: Build APK
         run: |
-          cd "$DIR"
+          cd project_dir
           T=~/.local/share/godot/templates
           mkdir -p $T && mv /root/.local/share/godot/templates/* $T/ 2>/dev/null || true
           godot -v --no-window --export-debug "Android" "$GITHUB_WORKSPACE/METRO-DISP.apk"
